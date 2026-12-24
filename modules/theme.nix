@@ -6,6 +6,7 @@
 {
   stylix = {
     enable = true;
+    enableReleaseChecks = false; #we use unstable nixos
     polarity = "dark";
 
     # Any scheme from the base16-schemes package works, e.g. gruvbox-dark-medium,
