@@ -24,7 +24,6 @@
   boot.plymouth.enable = true;
   boot.initrd.kernelModules = [ "amdgpu" ]; # load the GPU driver early so the splash is full resolution
   boot.consoleLogLevel = 0;
-  boot.initrd.verbose = false;
   boot.kernelParams = [ "quiet" "splash" "udev.log_level=3" ];
 
   # Swedish keyboard on the console, including the disk-unlock prompt
@@ -72,7 +71,6 @@
     plugins = with pkgs; [ thunar-archive-plugin thunar-volman ];
   };
   programs.xfconf.enable = true;      # lets Thunar save its settings outside Xfce
-  programs.file-roller.enable = true; # archive manager the archive plugin hands off to
   services.gvfs.enable = true;        # mounting USB sticks, trash, MTP phones, network shares
   services.udisks2.enable = true;     # backend that does the actual mounting
   services.tumbler.enable = true;     # thumbnails
@@ -120,6 +118,7 @@
     vim
     curl
     ffmpegthumbnailer # video thumbnails (tumbler uses it if installed)
+    file-roller
   ];
 
   # Defined once in flake.nix. Never change it.
