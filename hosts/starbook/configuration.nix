@@ -25,6 +25,23 @@
   boot.initrd.kernelModules = [ "amdgpu" ]; # load the GPU driver early so the splash is full resolution
   boot.consoleLogLevel = 0;
   boot.kernelParams = [ "quiet" "splash" "udev.log_level=3" ];
+  boot.initrd.systemd.services.raise-backlight = {
+  description = "Raise panel brightness for the disk unlock prompt";
+  wantedBy = [ "initrd.target" ];
+  after = [ "systemd-modules-load.service" ];
+  serviceConfig.Type = "oneshot";
+  script = ''
+    # wait up to 5s for the amdgpu backlight device to appear
+    for i in $(seq 50); do
+      for b in /sys/class/backlight/*; do
+        [ -e "$b/max_brightness" ] || continue
+        echo $(( $(cat "$b/max_brightness") * 70 / 100 )) > "$b/brightness"
+        exit 0
+      done
+      sleep 0.1
+    done
+  '';
+};
 
   # Swedish keyboard on the console, including the disk-unlock prompt
   console.keyMap = "sv-latin1";

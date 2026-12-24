@@ -192,6 +192,8 @@ in
         tap = "enabled";
         natural_scroll = "enabled";
       };
+      window.titlebar = false;
+      floating.titlebar = false;
 
       keybindings = lib.mkOptionDefault {
         "Mod4+Escape" = "exec ${lock}";
