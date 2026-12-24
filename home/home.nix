@@ -1,4 +1,4 @@
-{ pkgs, lib, config, inputs, ... }:
+{ pkgs, lib, config, inputs, stateVersion, ... }:
 
 let
   lock = "${pkgs.swaylock}/bin/swaylock -f";
@@ -24,7 +24,7 @@ in
   imports = [ inputs.spicetify-nix.homeManagerModules.default ];
 
   # Set once, then leave it alone.
-  home.stateVersion = "26.05";
+  home.stateVersion = stateVersion;
 
   home.packages = with pkgs; [
     libnotify       # notify-send
@@ -37,8 +37,8 @@ in
   programs.git = {
     enable = true;
     settings.user = {
-      name = "Your Name";
-      email = "you@example.com";
+      name = "tony";
+      email = "tony@potato.eco";
     };
   };
 
@@ -169,6 +169,7 @@ in
       ];
       enabledExtensions = with spicePkgs.extensions; [
         shuffle
+        adblock
       ];
     };
 
