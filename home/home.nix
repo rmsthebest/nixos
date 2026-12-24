@@ -34,6 +34,7 @@ in
     wl-clipboard
     playerctl       #media control
     nil
+    bluetui
   ];
 
   programs.ripgrep.enable = true;
@@ -87,12 +88,26 @@ in
   programs.imv.enable = true;
   programs.mpv.enable = true;
 
+  xdg.portal = {
+    enable = true;
+    wlr.enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    config.sway.default = [ "wlr" "gtk" ];
+  };
+  xdg.userDirs = {
+    enable = true;
+    createDirectories = true;
+  };
   # Default apps. imv-dir opens the clicked image and lets you step through the
   # rest of its folder; use "imv.desktop" instead to open just the one file.
   xdg.mimeApps = {
     enable = true;
     defaultApplications = imageDefaults // videoDefaults;
   };
+
+  services.network-manager-applet.enable = true
+  # services.gnome.gnome-keyring.enable = true;
+  # security.pam.services.greetd.enableGnomeKeyring = true;
 
   # Colours and fonts for all of these come from modules/theme.nix (Stylix)
   programs.alacritty.enable = true;
@@ -133,7 +148,7 @@ in
       height = 28;
       modules-left = [ "sway/workspaces" "sway/mode" ];
       modules-center = [ "clock" ];
-      modules-right = [ "pulseaudio" "network" "battery" "tray" ];
+      modules-right = [ "pulseaudio" "network" "bluetooth" "battery" "tray" ];
 
       clock.format = "{:%a %d %b  %H:%M}";
       battery = {
@@ -149,6 +164,17 @@ in
         format = "VOL {volume}%";
         format-muted = "muted";
       };
+      bluetooth = {
+        format = "BT {status}";
+        format-connected = "BT {device_alias}";
+        tooltip-format-connected = "{num_connections} connected";
+        on-click = "alacritty -e bluetui";
+      };
+      network.on-click = "alacritty -e nmtui";
+      tray = {
+        spacing = 10;
+        icon-size = 18;
+      };
     };
     style = ''
       #workspaces button {
@@ -157,12 +183,13 @@ in
       #workspaces button.focused {
         background: ${colors.base02};
       }
-      #clock, #battery, #network, #pulseaudio, #tray {
+      #clock, #battery, #network, "bluetooth", #pulseaudio, #tray {
         padding: 0 10px;
       }
     '';
   };
 
+  # services.mpris-proxy.enable = true; # enable if spotify buttons dont work
   # Spotify + Spicetify (don't also install pkgs.spotify; this installs it).
   # Colours come from modules/theme.nix through Stylix's spicetify target,
   # so there is deliberately no `theme` or `colorScheme` here.
@@ -211,12 +238,13 @@ in
         "XF86AudioRaiseVolume" = "exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+";
         "XF86AudioLowerVolume" = "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-";
         "XF86AudioMute" = "exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
-        "XF86AudioMicMute" = "exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
-        
+        "XF86AudioMicMute" = "exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; 
         "XF86AudioPlay" = "exec playerctl play-pause";
         "XF86AudioNext" = "exec playerctl next";
         "XF86AudioPrev" = "exec playerctl previous";
+        "Print" = ''exec grim -g "$(slurp)" - | wl-copy'';
       };
     };
+    extraConfig = "include /etc/sway/config.d/*";
   };
 }

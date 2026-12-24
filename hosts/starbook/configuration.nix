@@ -13,10 +13,12 @@
     dates = "weekly";
     options = "--delete-older-than 30d";
   };
+  nix.optimise.automatic = true;
 
   # Boot
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+  boot.loader.systemd-boot.configurationLimit = 5
 
   # Graphical boot splash. It also shows the disk-unlock prompt.
   # (The LUKS device and filesystems themselves live in hardware-configuration.nix,
@@ -72,6 +74,7 @@
 
   # Lets swaylock verify your password
   security.pam.services.swaylock = { };
+  services.fwupd.enable = true;
 
   # Simple console login screen that launches sway
   services.greetd = {
@@ -137,6 +140,22 @@
     ffmpegthumbnailer # video thumbnails (tumbler uses it if installed)
     file-roller
   ];
+
+  security.polkit.enable = true;
+
+systemd.user.services.polkit-gnome-authentication-agent-1 = {
+  description = "polkit-gnome-authentication-agent-1";
+  wantedBy = [ "graphical-session.target" ];
+  wants = [ "graphical-session.target" ];
+  after = [ "graphical-session.target" ];
+  serviceConfig = {
+    Type = "simple";
+    ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
+    Restart = "on-failure";
+    RestartSec = 1;
+    TimeoutStopSec = 10;
+  };
+};
 
   # Defined once in flake.nix. Never change it.
   system.stateVersion = stateVersion;
