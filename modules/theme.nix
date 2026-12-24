@@ -35,5 +35,17 @@
         popups = 11;
       };
     };
+    cursor = {
+    package = pkgs.capitaine-cursors;
+      name = "capitaine-cursors";
+      size = 24;
+    };
+
+    icons = {
+      enable = true;
+      package = pkgs.kora-icon-theme;
+      dark = "kora";
+      light = "kora-light";
+    };
   };
 }
